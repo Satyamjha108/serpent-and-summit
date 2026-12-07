@@ -2,8 +2,8 @@
 
 A crisp, Liquid Glass–inspired **Snakes & Ladders** web game featuring a true 3D tumbling cube die, procedural SVG serpents and ladders, curved path-following snake-slither physics (`getPointAtLength`), 4 selectable board maps, Portal/Venom arcade tiles, pre-roll **Grace Charm**, auto-save resume, AI opponents, and synthesized Web Audio sound effects with toggleable ambient lounge music.
 
-**Live Demo:** [https://serpent-and-summit.netlify.app](https://serpent-and-summit.netlify.app)
-**Android App (.apk):** [Download Serpent & Summit APK (v1.0.0)](https://github.com/Satyamjha108/serpent-and-summit/releases/download/v1.0.0/serpent-and-summit.apk) — *Lightweight offline Android build, zero permissions required.*
+**Live Website:** [https://satyamjha108.github.io/serpent-and-summit/](https://satyamjha108.github.io/serpent-and-summit/)
+**Android App (.apk):** [Download Serpent & Summit APK (v2.0.0)](https://github.com/Satyamjha108/serpent-and-summit/releases/download/v2.0.0/serpent-and-summit-v2.0.apk) — *Lightweight offline Android build, zero permissions required.*
 
 ---
 

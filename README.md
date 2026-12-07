@@ -1,6 +1,6 @@
-# Serpent & Summit · Liquid Glass Edition
+# Serpent & Summit · Liquid Glass Edition (v2.0)
 
-A crisp, Apple Liquid Glass–inspired **Snakes & Ladders** web game featuring a true 3D tumbling cube die, procedural SVG serpents and ladders, curved path-following snake-slither physics (`getPointAtLength`), 3 selectable board maps, arcade mystery tiles, AI opponents, and synthesized Web Audio sound effects.
+A crisp, Liquid Glass–inspired **Snakes & Ladders** web game featuring a true 3D tumbling cube die, procedural SVG serpents and ladders, curved path-following snake-slither physics (`getPointAtLength`), 4 selectable board maps, Portal/Venom arcade tiles, pre-roll **Grace Charm**, auto-save resume, AI opponents, and synthesized Web Audio sound effects with toggleable ambient lounge music.
 
 **Live Demo:** [https://serpent-and-summit.netlify.app](https://serpent-and-summit.netlify.app)
 **Android App (.apk):** [Download Serpent & Summit APK (v1.0.0)](https://github.com/Satyamjha108/serpent-and-summit/releases/download/v1.0.0/serpent-and-summit.apk) — *Lightweight offline Android build, zero permissions required.*
@@ -11,12 +11,12 @@ A crisp, Apple Liquid Glass–inspired **Snakes & Ladders** web game featuring a
 
 | Feature | Implementation |
 | :--- | :--- |
-| **Apple Liquid Glass UI** | Layered frosted-glass surfaces (`backdrop-filter: blur(28px) saturate(190%)`), specular rim highlights, drifting ambient mesh orbs, `linear()` spring physics, and **Dark Glass / Light Glass / Emerald** themes. |
+| **Liquid Glass UI (4 Themes)** | Layered frosted-glass surfaces (`backdrop-filter: blur(28px) saturate(190%)`), specular rim highlights, drifting ambient mesh orbs, `linear()` spring physics, and **Dark Glass / Light Glass / Emerald / Saffron** themes. |
 | **True 3D Cube Die** | 6-sided CSS 3D perspective die (`preserve-3d`) that physically tumbles across X/Y/Z axes onto the rolled face. |
 | **Curved Slither & Climb Physics** | Tokens hop tile-by-tile, glide smoothly up angled ladder rails, and follow exact cubic Bézier snake curves via `SVGPathElement.getPointAtLength()`. |
-| **3 Collision-Free Maps** | **Emerald Canopy** (Balanced), **Serpent Gauntlet** (High Stakes), and **Twin Towers** (Rapid Climbs), plus hover-to-inspect destination pills. |
-| **Arcade Mystery Tiles** | Toggleable power tiles: **🛡️ Snake Shield** (blocks next snake bite), **⚡ Turbo +3**, and **🎲 Extra Roll**. |
-| **Career Stats & Emotes** | Persistent Career Stats (`localStorage`), contextual AI & player reaction emotes, and toggleable **Bounce Back** & **Bonus on 6** rules. |
+| **4 Collision-Free Maps** | **Emerald Canopy** (Balanced), **Serpent Gauntlet** (High Stakes), **Twin Towers** (Rapid Climbs), and **Monsoon Citadel** (Portals & Traps), plus hover-to-inspect destination pills. |
+| **Grace Charm & Power Tiles** | Activate your per-match **✨ Grace Charm** pre-roll (`+1` step & 1-turn snake immunity) plus arcade tiles: **🛡️ Shield**, **⚡ +3 Boost**, **🌀 Portal +5**, **💣 Venom Trap**, and **🎲 Extra Roll**. |
+| **Match Save, Stats & Audio** | Persistent Career Stats & auto-saved mid-match resume (`localStorage`), contextual reaction emotes, haptics, Bounce Back & Bonus-on-6 toggles, SFX, and toggleable `🎵` ambient synth music. |
 
 ---
 

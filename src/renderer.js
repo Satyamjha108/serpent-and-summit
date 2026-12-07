@@ -45,7 +45,9 @@ export class BoardRenderer {
     const powerMeta = {
       shield: { icon: '🛡️', label: 'Snake Shield (blocks next snake bite)' },
       boost: { icon: '⚡', label: 'Turbo Boost (+3 squares)' },
-      reroll: { icon: '🎲', label: 'Extra Roll' }
+      reroll: { icon: '🎲', label: 'Extra Roll' },
+      warp: { icon: '🌀', label: 'Portal Warp (+5 squares)' },
+      trap: { icon: '💣', label: 'Venom Trap (-3 squares unless shielded)' }
     };
 
     const frag = document.createDocumentFragment();

@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Serpent & Summit — Apple Liquid Glass Snakes & Ladders game with 3D tumbling die, curved SVG snake-slither physics, arcade power tiles, and AI bots. Crafted by Satyam Jha.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Serpent & Summit v2.0 — Liquid Glass Snakes & Ladders game with 3D tumbling die, 4 board maps, Grace Charm tactic, curved SVG snake-slither physics, Portal/Venom power tiles, ambient music, and AI bots. Crafted by Satyam Jha.">
   <title>Serpent &amp; Summit · Liquid Glass Edition</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
@@ -36,6 +37,7 @@
         <button type="button" class="tool-btn" id="stats-btn">Stats</button>
         <button type="button" class="tool-btn" id="theme-btn">🌙 Dark Glass</button>
         <button type="button" class="tool-btn" id="rules-btn">Rules</button>
+        <button type="button" class="tool-btn icon-only" id="music-btn" aria-pressed="false" aria-label="Toggle ambient music">🎵</button>
         <button type="button" class="tool-btn icon-only" id="mute-btn" aria-pressed="false" aria-label="Mute sound">🔊</button>
       </nav>
     </header>
@@ -126,6 +128,10 @@
 
           <div class="action-pod">
             <div class="status-banner" id="status-banner">Crimson's turn — Roll the die!</div>
+            <div class="charm-row">
+              <button type="button" class="tool-btn charm-btn" id="charm-btn" aria-pressed="false">✨ Grace Charm (1)</button>
+              <span class="charm-hint" id="charm-hint">Use pre-roll: +1 step &amp; turn shield</span>
+            </div>
             <div class="dock-bottom-row">
               <div class="roll-strip">
                 <span class="strip-label">Rolls</span>
@@ -232,6 +238,7 @@
           <option value="classic">Emerald Canopy (Balanced)</option>
           <option value="highstakes">Serpent Gauntlet (High Stakes)</option>
           <option value="twintowers">Twin Towers (Rapid Climbs)</option>
+          <option value="monsoon">Monsoon Citadel (Portals &amp; Traps)</option>
         </select>
       </label>
 

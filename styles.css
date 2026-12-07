@@ -79,6 +79,28 @@
     --focus-ring: #34d399;
     color-scheme: dark;
   }
+
+  :root[data-theme="saffron"] {
+    --bg-base: #140805;
+    --glass-bg: rgba(251, 146, 60, 0.09);
+    --glass-bg-strong: rgba(34, 15, 10, 0.82);
+    --glass-elevated: rgba(251, 191, 36, 0.13);
+    --glass-border: rgba(253, 186, 116, 0.28);
+    --glass-specular: rgba(254, 243, 199, 0.44);
+    --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.54);
+
+    --text-primary: #fff7ed;
+    --text-muted: rgba(254, 215, 170, 0.78);
+
+    --tile-a: #fff7ed;
+    --tile-b: #ffedd5;
+    --tile-text: #431407;
+    --tile-border: rgba(154, 52, 18, 0.14);
+    --ladder-rail: #b45309;
+    --ladder-rung: #f59e0b;
+    --focus-ring: #fb923c;
+    color-scheme: dark;
+  }
 }
 
 @layer base {
@@ -564,6 +586,18 @@
     background: var(--glass-elevated); border: 1px solid var(--glass-border);
     border-radius: 12px; padding: 10px 12px; font-size: 0.86rem; font-weight: 700;
   }
+  .charm-row {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .charm-btn {
+    min-height: 32px; padding: 4px 11px; font-size: 0.75rem;
+  }
+  .charm-btn[aria-pressed="true"] {
+    background: linear-gradient(135deg, #f59e0b, #ec4899);
+    border-color: rgba(255, 255, 255, 0.6);
+    color: #ffffff;
+  }
+  .charm-hint { font-size: 0.72rem; color: var(--text-muted); }
 
   .dock-bottom-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   .roll-strip { display: flex; align-items: center; gap: 6px; }

@@ -5,6 +5,9 @@ export class SoundEngine {
   constructor() {
     this.ctx = null;
     this.muted = localStorage.getItem('sal_muted') === 'true';
+    this.musicEnabled = false;
+    this.musicTimer = null;
+    this.musicStep = 0;
   }
 
   ensureContext() {
@@ -23,6 +26,44 @@ export class SoundEngine {
   setMuted(muted) {
     this.muted = Boolean(muted);
     localStorage.setItem('sal_muted', String(this.muted));
+    if (this.muted) this.stopMusic();
+  }
+
+  toggleMusic() {
+    if (this.musicEnabled) {
+      this.stopMusic();
+      return false;
+    }
+    if (this.muted) this.setMuted(false);
+    this.startMusic();
+    return true;
+  }
+
+  startMusic() {
+    if (this.musicTimer) return;
+    this.musicEnabled = true;
+    const scale = [293.66, 329.63, 392.0, 440.0, 523.25, 587.33];
+    const bass = [146.83, 146.83, 196.0, 164.81];
+    const tick = () => {
+      if (!this.musicEnabled || this.muted) return;
+      const note = scale[(this.musicStep * 3 + (this.musicStep % 2)) % scale.length];
+      this.playTone({ freq: note, endFreq: note * 0.996, type: 'sine', duration: 0.36, gain: 0.024 });
+      if (this.musicStep % 4 === 0) {
+        const b = bass[Math.floor(this.musicStep / 4) % bass.length];
+        this.playTone({ freq: b, type: 'triangle', duration: 0.85, gain: 0.028 });
+      }
+      this.musicStep += 1;
+    };
+    tick();
+    this.musicTimer = setInterval(tick, 460);
+  }
+
+  stopMusic() {
+    this.musicEnabled = false;
+    if (this.musicTimer) {
+      clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
   }
 
   toggleMute() {

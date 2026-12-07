@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="emerald">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Serpent & Summit — A modern Snakes & Ladders tabletop game with curved SVG snake-slither physics, arcade power tiles, AI opponents, and procedural audio. Built by Satyam Jha.">
+  <title>Serpent &amp; Summit · Snakes &amp; Ladders</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true" hidden></canvas>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">🐍</span>
+        <div>
+          <h1>Serpent &amp; Summit</h1>
+          <p class="brand-sub">Snakes &amp; Ladders · Arcade Tabletop</p>
+        </div>
+      </div>
+
+      <nav class="toolbar" aria-label="Game controls">
+        <button type="button" class="tool-btn primary" id="new-match-btn">New Match</button>
+        <button type="button" class="tool-btn" id="speed-btn" aria-pressed="false">▶ 1× Speed</button>
+        <button type="button" class="tool-btn" id="mute-btn" aria-pressed="false">🔊 Sound</button>
+        <button type="button" class="tool-btn" id="theme-btn">🎨 Emerald</button>
+        <button type="button" class="tool-btn" id="rules-btn">Rules</button>
+      </nav>
+    </header>
+
+    <main class="arena">
+      <section class="board-stage" aria-label="Snakes and Ladders board">
+        <div class="board-frame">
+          <div class="board-viewport" id="board-viewport">
+            <div class="board-grid" id="board-grid" role="region" aria-label="10 by 10 Snakes and Ladders board"></div>
+            <svg class="board-svg" id="board-svg" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
+            <div class="token-layer" id="token-layer" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="hud-panel" aria-label="Match dashboard">
+        <div class="roster-grid">
+          <article class="roster-card" id="roster-0" data-color="coral">
+            <div class="roster-head">
+              <span class="dot dot-coral" aria-hidden="true"></span>
+              <span class="roster-name">Crimson</span>
+              <span class="roster-badge">YOU</span>
+            </div>
+            <div class="progress-track" aria-hidden="true"><div class="progress-fill"></div></div>
+            <div class="roster-foot">
+              <span class="roster-pos">Start</span>
+              <span class="roster-stat">🪜 0 · 🐍 0</span>
+            </div>
+          </article>
+
+          <article class="roster-card" id="roster-1" data-color="cyan">
+            <div class="roster-head">
+              <span class="dot dot-cyan" aria-hidden="true"></span>
+              <span class="roster-name">Viper AI</span>
+              <span class="roster-badge">BOT</span>
+            </div>
+            <div class="progress-track" aria-hidden="true"><div class="progress-fill"></div></div>
+            <div class="roster-foot">
+              <span class="roster-pos">Start</span>
+              <span class="roster-stat">🪜 0 · 🐍 0</span>
+            </div>
+          </article>
+
+          <article class="roster-card" id="roster-2" data-color="amber">
+            <div class="roster-head">
+              <span class="dot dot-amber" aria-hidden="true"></span>
+              <span class="roster-name">Solaris AI</span>
+              <span class="roster-badge">OFF</span>
+            </div>
+            <div class="progress-track" aria-hidden="true"><div class="progress-fill"></div></div>
+            <div class="roster-foot">
+              <span class="roster-pos">—</span>
+              <span class="roster-stat"></span>
+            </div>
+          </article>
+
+          <article class="roster-card" id="roster-3" data-color="violet">
+            <div class="roster-head">
+              <span class="dot dot-violet" aria-hidden="true"></span>
+              <span class="roster-name">Nebula AI</span>
+              <span class="roster-badge">OFF</span>
+            </div>
+            <div class="progress-track" aria-hidden="true"><div class="progress-fill"></div></div>
+            <div class="roster-foot">
+              <span class="roster-pos">—</span>
+              <span class="roster-stat"></span>
+            </div>
+          </article>
+        </div>
+
+        <section class="control-dock" aria-label="Dice controls">
+          <div class="dice-pod">
+            <button type="button" class="dice-btn" id="dice-btn" data-color="coral" aria-label="Roll dice">
+              <span class="die-face" id="die-face" aria-hidden="true"></span>
+            </button>
+            <span class="dice-hint" id="dice-hint">Roll (Space)</span>
+          </div>
+
+          <div class="action-pod">
+            <div class="status-banner" id="status-banner">Crimson's turn — Roll the die!</div>
+            <div class="roll-strip">
+              <span class="strip-label">Recent</span>
+              <div class="roll-history" id="roll-history"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="feed-card" aria-label="Match telemetry">
+          <div class="feed-head">
+            <h2>Match Feed</h2>
+            <span class="kbd-hint"><kbd>Space</kbd> Roll · <kbd>M</kbd> Mute</span>
+          </div>
+          <ul class="turn-log" id="turn-log"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="studio-footer">
+      <span>Crafted by <strong>Satyam Jha</strong></span>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/Satyamjha108" target="_blank" rel="noopener noreferrer">GitHub @Satyamjha108</a>
+    </footer>
+  </div>
+
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Setup Dialog -->
+  <dialog id="setup-dialog" class="game-dialog" closedby="any" aria-labelledby="setup-title">
+    <div class="dialog-header">
+      <h1 id="setup-title">Configure Match</h1>
+      <form method="dialog">
+        <button type="submit" class="icon-close" aria-label="Close setup">✕</button>
+      </form>
+    </div>
+
+    <div class="preset-row" role="group" aria-label="Quick presets">
+      <button type="button" class="preset-btn" data-preset="1v1">1v1 vs Bot</button>
+      <button type="button" class="preset-btn" data-preset="1v3">Solo vs 3 Bots</button>
+      <button type="button" class="preset-btn" data-preset="2p">2P Pass &amp; Play</button>
+      <button type="button" class="preset-btn" data-preset="4p">4P Party</button>
+    </div>
+
+    <form id="setup-form" class="setup-form">
+      <div class="seat-rows">
+        <div class="seat-row">
+          <span class="dot dot-coral" aria-hidden="true"></span>
+          <label for="seat-name-0" class="visually-hidden">Player 1 name</label>
+          <input id="seat-name-0" type="text" maxlength="14" value="Crimson">
+          <label for="seat-type-0" class="visually-hidden">Player 1 type</label>
+          <select id="seat-type-0">
+            <option value="human">Human</option>
+            <option value="ai">Bot</option>
+            <option value="off">Off</option>
+          </select>
+        </div>
+        <div class="seat-row">
+          <span class="dot dot-cyan" aria-hidden="true"></span>
+          <label for="seat-name-1" class="visually-hidden">Player 2 name</label>
+          <input id="seat-name-1" type="text" maxlength="14" value="Viper AI">
+          <label for="seat-type-1" class="visually-hidden">Player 2 type</label>
+          <select id="seat-type-1">
+            <option value="human">Human</option>
+            <option value="ai" selected>Bot</option>
+            <option value="off">Off</option>
+          </select>
+        </div>
+        <div class="seat-row">
+          <span class="dot dot-amber" aria-hidden="true"></span>
+          <label for="seat-name-2" class="visually-hidden">Player 3 name</label>
+          <input id="seat-name-2" type="text" maxlength="14" value="Solaris AI">
+          <label for="seat-type-2" class="visually-hidden">Player 3 type</label>
+          <select id="seat-type-2">
+            <option value="human">Human</option>
+            <option value="ai">Bot</option>
+            <option value="off" selected>Off</option>
+          </select>
+        </div>
+        <div class="seat-row">
+          <span class="dot dot-violet" aria-hidden="true"></span>
+          <label for="seat-name-3" class="visually-hidden">Player 4 name</label>
+          <input id="seat-name-3" type="text" maxlength="14" value="Nebula AI">
+          <label for="seat-type-3" class="visually-hidden">Player 4 type</label>
+          <select id="seat-type-3">
+            <option value="human">Human</option>
+            <option value="ai">Bot</option>
+            <option value="off" selected>Off</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="select-field" for="map-select">
+        <span>Board Layout</span>
+        <select id="map-select">
+          <option value="classic">Emerald Canopy (Balanced)</option>
+          <option value="highstakes">Serpent Gauntlet (High Stakes)</option>
+        </select>
+      </label>
+
+      <label class="toggle-option" for="rule-bounce">
+        <input type="checkbox" id="rule-bounce" checked>
+        <span>Bounce back if roll overshoots 100</span>
+      </label>
+
+      <label class="toggle-option" for="rule-six-bonus">
+        <input type="checkbox" id="rule-six-bonus" checked>
+        <span>Bonus roll on 6 (three 6s forfeits turn)</span>
+      </label>
+
+      <label class="toggle-option" for="rule-arcade">
+        <input type="checkbox" id="rule-arcade" checked>
+        <span>Arcade Mystery Tiles (🛡️ Shield, ⚡ +3 Boost, 🎲 Reroll)</span>
+      </label>
+
+      <p class="form-error" id="setup-error" role="alert" hidden></p>
+
+      <div class="dialog-actions">
+        <button type="submit" class="tool-btn primary" autofocus>Start Match</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Rules Dialog -->
+  <dialog id="rules-dialog" class="game-dialog" closedby="any" aria-labelledby="rules-title">
+    <div class="dialog-header">
+      <h1 id="rules-title">How to Play Serpent &amp; Summit</h1>
+      <form method="dialog">
+        <button type="submit" class="icon-close" aria-label="Close rules">✕</button>
+      </form>
+    </div>
+    <ul class="rules-list">
+      <li><strong>Race to 100:</strong> Roll the die (<kbd>Space</kbd> or click) to climb from Square 1 to the Summit at Square 100.</li>
+      <li><strong>Ladders &amp; Snakes:</strong> Land at the base of a ladder to climb up; land on a snake head to slither down its curve.</li>
+      <li><strong>Arcade Power Tiles:</strong> Land on <strong>🛡️ Shield</strong> to block your next snake bite, <strong>⚡ +3</strong> for a turbo hop, or <strong>🎲</strong> for a free extra roll.</li>
+      <li><strong>Finish Rule:</strong> With Bounce Back enabled, overshooting 100 rebounds backwards; disable it in Setup to require an exact roll.</li>
+      <li><strong>Bonus Roll:</strong> Rolling a <strong>6</strong> grants another turn (three consecutive 6s forfeit the turn).</li>
+    </ul>
+    <div class="dialog-actions">
+      <form method="dialog">
+        <button type="submit" class="tool-btn primary" autofocus>Ready to Roll</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Victory Dialog -->
+  <dialog id="victory-dialog" class="game-dialog" closedby="any" aria-labelledby="victory-headline">
+    <div class="dialog-header">
+      <h1 id="victory-headline">Summit Reached!</h1>
+      <form method="dialog">
+        <button type="submit" class="icon-close" aria-label="Close podium">✕</button>
+      </form>
+    </div>
+    <table class="podium-table">
+      <caption>Final Match Standings</caption>
+      <thead>
+        <tr>
+          <th scope="col">Rank</th>
+          <th scope="col">Player</th>
+          <th scope="col">Tile</th>
+          <th scope="col">Ladders</th>
+          <th scope="col">Snakes</th>
+        </tr>
+      </thead>
+      <tbody id="podium-body"></tbody>
+    </table>
+    <div class="dialog-actions">
+      <button type="button" class="tool-btn" id="victory-setup-btn">Change Players</button>
+      <button type="button" class="tool-btn primary" id="rematch-btn" autofocus>Play Again</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

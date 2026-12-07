@@ -3,6 +3,7 @@
 A crisp, Apple Liquid Glass–inspired **Snakes & Ladders** web game featuring a true 3D tumbling cube die, procedural SVG serpents and ladders, curved path-following snake-slither physics (`getPointAtLength`), 3 selectable board maps, arcade mystery tiles, AI opponents, and synthesized Web Audio sound effects.
 
 **Live Demo:** [https://serpent-and-summit.netlify.app](https://serpent-and-summit.netlify.app)
+**Android App (.apk):** [Download Serpent & Summit APK (v1.0.0)](https://github.com/Satyamjha108/serpent-and-summit/releases/download/v1.0.0/serpent-and-summit.apk) — *Lightweight offline Android build, zero permissions required.*
 
 ---
 

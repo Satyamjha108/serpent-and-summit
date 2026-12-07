@@ -60,6 +60,31 @@ export const BOARD_MAPS = {
       59: 'reroll',
       82: 'boost'
     }
+  },
+  twintowers: {
+    label: 'Twin Towers (Rapid Climbs)',
+    ladders: {
+      5: 26,
+      11: 49,
+      22: 58,
+      44: 77,
+      53: 88,
+      68: 94
+    },
+    snakes: {
+      29: 9,
+      46: 15,
+      64: 24,
+      73: 39,
+      85: 42,
+      97: 61
+    },
+    powerTiles: {
+      14: 'shield',
+      35: 'reroll',
+      59: 'boost',
+      82: 'shield'
+    }
   }
 };
 
@@ -70,10 +95,6 @@ export const DEFAULT_PLAYERS = [
   { id: 3, color: 'violet', name: 'Nebula AI', type: 'off' }
 ];
 
-/**
- * Converts square number (1..100) into 10x10 row (0=top..9=bottom) & col (0..9)
- * following authentic boustrophedon (zig-zag) numbering.
- */
 export function squareToGrid(square) {
   const clamped = Math.max(1, Math.min(100, square));
   const rowFromBottom = Math.floor((clamped - 1) / 10);
@@ -83,9 +104,6 @@ export function squareToGrid(square) {
   return { row, col };
 }
 
-/**
- * Converts square number (1..100) into SVG viewBox coordinates (0..1000).
- */
 export function squareToSvgPoint(square) {
   const { row, col } = squareToGrid(square);
   return {
@@ -131,7 +149,7 @@ export class SnakeLadderEngine {
   }
 
   reset() {
-    this.positions = [0, 0, 0, 0]; // 0 = off-board staging, 1..100 = board tile
+    this.positions = [0, 0, 0, 0];
     this.shields = [false, false, false, false];
     this.stats = [0, 1, 2, 3].map(() => ({
       rolls: 0,
@@ -145,7 +163,7 @@ export class SnakeLadderEngine {
     this.currentPlayer = this.activeIds[0];
     this.consecutiveSixes = 0;
     this.diceValue = 0;
-    this.phase = 'WAIT_ROLL'; // 'WAIT_ROLL' | 'ANIMATING' | 'GAME_OVER'
+    this.phase = 'WAIT_ROLL';
     this.rankings = [];
     this.turnCount = 0;
   }
@@ -208,12 +226,11 @@ export class SnakeLadderEngine {
       }
       landedTile = 100 - overshoot;
     } else {
-      // Exact finish required without bounce
       landedTile = start;
     }
 
     let finalTile = landedTile;
-    let transition = null; // { type: 'ladder' | 'snake' | 'shielded', from, to }
+    let transition = null;
     let powerUp = null;
     let extraRollFromPower = false;
 
@@ -260,7 +277,6 @@ export class SnakeLadderEngine {
         this.rankings.push(pIdx);
       }
       won = true;
-      // Rank remaining players by current board position descending
       const rest = this.activeIds
         .filter((id) => !this.rankings.includes(id))
         .sort((a, b) => this.positions[b] - this.positions[a]);

@@ -1,6 +1,8 @@
 import { SnakeLadderEngine, DEFAULT_PLAYERS } from './engine.js';
-import { BoardRenderer, renderDiePips } from './renderer.js';
+import { BoardRenderer, setCubeDieFace } from './renderer.js';
 import { SoundEngine } from './audio.js';
+
+const CAREER_KEY = 'sal_career_stats_v1';
 
 class SnakeLadderApp {
   constructor() {
@@ -11,11 +13,13 @@ class SnakeLadderApp {
       document.getElementById('board-grid'),
       document.getElementById('board-svg'),
       document.getElementById('token-layer'),
+      document.getElementById('board-frame'),
+      document.getElementById('inspect-pill'),
       document.getElementById('confetti-canvas')
     );
 
     this.diceBtn = document.getElementById('dice-btn');
-    this.dieFace = document.getElementById('die-face');
+    this.diceCube = document.getElementById('dice-cube');
     this.diceHint = document.getElementById('dice-hint');
     this.statusBanner = document.getElementById('status-banner');
     this.logList = document.getElementById('turn-log');
@@ -26,30 +30,47 @@ class SnakeLadderApp {
 
     this.setupDialog = document.getElementById('setup-dialog');
     this.rulesDialog = document.getElementById('rules-dialog');
+    this.statsDialog = document.getElementById('stats-dialog');
     this.victoryDialog = document.getElementById('victory-dialog');
 
     this.rollHistory = [];
     this.aiTimer = null;
+    this.spinCount = 0;
     this.fastMode = localStorage.getItem('sal_fast') === 'true';
+    this.career = this.loadCareerStats();
 
     this.initTheme();
     this.bindControls();
     this.startNewMatch(this.loadSavedConfig());
   }
 
+  loadCareerStats() {
+    try {
+      const raw = localStorage.getItem(CAREER_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {
+      // ignore invalid storage
+    }
+    return { matches: 0, wins: 0, streak: 0, bestStreak: 0, ladders: 0, snakes: 0 };
+  }
+
+  saveCareerStats() {
+    localStorage.setItem(CAREER_KEY, JSON.stringify(this.career));
+  }
+
   initTheme() {
-    const saved = localStorage.getItem('sal_theme') || 'emerald';
+    const saved = localStorage.getItem('sal_theme') || 'liquid-dark';
     document.documentElement.dataset.theme = saved;
     this.updateThemeBtn(saved);
   }
 
   updateThemeBtn(theme) {
     const labels = {
-      emerald: '🎨 Emerald',
-      neon: '🎨 Neon',
-      parchment: '🎨 Parchment'
+      'liquid-dark': '🌙 Dark Glass',
+      'liquid-light': '☀️ Light Glass',
+      'emerald': '🌿 Emerald'
     };
-    document.getElementById('theme-btn').textContent = labels[theme] || '🎨 Theme';
+    document.getElementById('theme-btn').textContent = labels[theme] || '🎨 Glass';
   }
 
   loadSavedConfig() {
@@ -84,6 +105,17 @@ class SnakeLadderApp {
       this.rulesDialog.showModal();
     });
 
+    document.getElementById('stats-btn').addEventListener('click', () => {
+      this.renderCareerStats();
+      this.statsDialog.showModal();
+    });
+
+    document.getElementById('reset-career-btn').addEventListener('click', () => {
+      this.career = { matches: 0, wins: 0, streak: 0, bestStreak: 0, ladders: 0, snakes: 0 };
+      this.saveCareerStats();
+      this.renderCareerStats();
+    });
+
     document.getElementById('mute-btn').addEventListener('click', () => {
       this.syncMuteBtn(this.sound.toggleMute());
     });
@@ -91,21 +123,31 @@ class SnakeLadderApp {
 
     const speedBtn = document.getElementById('speed-btn');
     speedBtn.setAttribute('aria-pressed', String(this.fastMode));
-    speedBtn.textContent = this.fastMode ? '⚡ 2× Speed' : '▶ 1× Speed';
+    speedBtn.textContent = this.fastMode ? '⚡ 2×' : '▶ 1×';
     speedBtn.addEventListener('click', () => {
       this.fastMode = !this.fastMode;
       localStorage.setItem('sal_fast', String(this.fastMode));
       speedBtn.setAttribute('aria-pressed', String(this.fastMode));
-      speedBtn.textContent = this.fastMode ? '⚡ 2× Speed' : '▶ 1× Speed';
+      speedBtn.textContent = this.fastMode ? '⚡ 2×' : '▶ 1×';
     });
 
     document.getElementById('theme-btn').addEventListener('click', () => {
-      const order = ['emerald', 'neon', 'parchment'];
-      const cur = document.documentElement.dataset.theme || 'emerald';
+      const order = ['liquid-dark', 'liquid-light', 'emerald'];
+      const cur = document.documentElement.dataset.theme || 'liquid-dark';
       const next = order[(order.indexOf(cur) + 1) % order.length];
       document.documentElement.dataset.theme = next;
       localStorage.setItem('sal_theme', next);
       this.updateThemeBtn(next);
+    });
+
+    document.querySelectorAll('[data-emote]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const active = this.engine.getActivePlayer();
+        const target = active.type === 'human'
+          ? active.id
+          : (this.engine.activeIds.find((id) => this.engine.players[id].type === 'human') ?? 0);
+        this.renderer.spawnEmote(target, btn.dataset.emote);
+      });
     });
 
     document.querySelectorAll('[data-preset]').forEach((btn) => {
@@ -151,7 +193,7 @@ class SnakeLadderApp {
       this.setupDialog.showModal();
     });
 
-    [this.setupDialog, this.rulesDialog, this.victoryDialog].forEach((dlg) => {
+    [this.setupDialog, this.rulesDialog, this.statsDialog, this.victoryDialog].forEach((dlg) => {
       dlg.addEventListener('close', () => {
         dlg.returnValue = '';
       });
@@ -185,10 +227,23 @@ class SnakeLadderApp {
     }
   }
 
+  renderCareerStats() {
+    const rate = this.career.matches > 0
+      ? Math.round((this.career.wins / this.career.matches) * 100)
+      : 0;
+    document.getElementById('stat-matches').textContent = String(this.career.matches);
+    document.getElementById('stat-wins').textContent = String(this.career.wins);
+    document.getElementById('stat-winrate').textContent = `${rate}%`;
+    document.getElementById('stat-streak').textContent = String(this.career.bestStreak);
+    document.getElementById('stat-ladders').textContent = String(this.career.ladders);
+    document.getElementById('stat-snakes').textContent = String(this.career.snakes);
+  }
+
   syncMuteBtn(muted) {
     const btn = document.getElementById('mute-btn');
     btn.setAttribute('aria-pressed', String(muted));
-    btn.textContent = muted ? '🔇 Muted' : '🔊 Sound';
+    btn.textContent = muted ? '🔇' : '🔊';
+    btn.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
   }
 
   applyPreset(preset) {
@@ -223,8 +278,9 @@ class SnakeLadderApp {
     this.rollHistory = [];
     this.logList.innerHTML = '';
     this.rollHistoryEl.innerHTML = '';
-    renderDiePips(this.dieFace, 6);
+    setCubeDieFace(this.diceCube, 6, 0);
 
+    document.getElementById('map-pill').textContent = this.engine.map.label;
     this.renderer.buildBoard(this.engine);
     this.updateHUD();
     this.pushLog(`Match started on ${this.engine.map.label}.`, 'system');
@@ -259,7 +315,7 @@ class SnakeLadderApp {
     this.diceBtn.disabled = !(this.engine.phase === 'WAIT_ROLL' && active.type === 'human');
 
     if (this.engine.phase === 'WAIT_ROLL') {
-      this.diceHint.textContent = active.type === 'human' ? 'Roll (Space)' : `${active.name} rolling…`;
+      this.diceHint.textContent = active.type === 'human' ? 'Tap or Space' : `${active.name}…`;
       this.setStatus(`${active.name}'s turn — Roll the die!`);
     }
   }
@@ -293,24 +349,24 @@ class SnakeLadderApp {
 
     this.engine.phase = 'ANIMATING';
     this.diceBtn.disabled = true;
-    this.diceBtn.classList.add('rolling');
 
-    const ticks = this.fastMode ? 5 : 9;
-    const tickMs = this.fastMode ? 28 : 42;
+    this.spinCount += 1;
+    this.engine.phase = 'WAIT_ROLL';
+    const res = this.engine.rollAndResolve();
+    setCubeDieFace(this.diceCube, res.value, this.spinCount);
+
+    const ticks = this.fastMode ? 4 : 6;
+    const tickMs = this.fastMode ? 35 : 52;
     for (let i = 0; i < ticks; i++) {
-      renderDiePips(this.dieFace, Math.floor(Math.random() * 6) + 1);
       this.sound.diceTick();
       await this.pause(tickMs);
     }
 
-    this.diceBtn.classList.remove('rolling');
-    this.engine.phase = 'WAIT_ROLL';
-    const res = this.engine.rollAndResolve();
-    renderDiePips(this.dieFace, res.value);
     this.pushRollChip(res.value, player.color);
     this.sound.diceLand(res.value === 6);
 
     if (res.forfeitedThreeSixes) {
+      this.renderer.spawnEmote(player.id, '😵');
       this.setStatus(`${player.name} rolled three 6s — turn forfeited!`);
       this.pushLog(`${player.name} rolled 6-6-6 (turn lost).`, player.color);
       await this.pause(this.fastMode ? 420 : 800);
@@ -347,18 +403,22 @@ class SnakeLadderApp {
         this.sound.ladderClimb();
         this.setStatus(`${player.name} climbed a ladder (${res.transition.from} → ${res.transition.to})!`);
         this.renderer.spawnFloatingTag(res.transition.to, `+${gain} 🪜`, 'ladder');
+        this.renderer.spawnEmote(player.id, '😎');
         await this.renderer.animateLadderClimb(player.id, res.transition.from, res.transition.to, this.fastMode);
         this.pushLog(`${player.name} climbed ladder ${res.transition.from} → ${res.transition.to} (+${gain})!`, player.color);
       } else if (res.transition.type === 'snake') {
         const drop = res.transition.from - res.transition.to;
         this.sound.snakeSlide();
+        if (drop >= 20) this.renderer.shakeBoard();
         this.setStatus(`Oh no! ${player.name} bitten by a snake (${res.transition.from} → ${res.transition.to})!`);
         this.renderer.spawnFloatingTag(res.transition.to, `-${drop} 🐍`, 'snake');
+        this.renderer.spawnEmote(player.id, '😱');
         await this.renderer.animateSnakeSlide(player.id, res.transition.from, res.transition.to, this.fastMode);
         this.pushLog(`${player.name} slid down snake ${res.transition.from} → ${res.transition.to} (-${drop}).`, player.color);
       } else if (res.transition.type === 'shielded') {
         this.sound.shieldBlock();
         this.renderer.spawnFloatingTag(res.transition.from, '🛡️ Blocked!', 'power');
+        this.renderer.spawnEmote(player.id, '🛡️');
         this.setStatus(`${player.name}'s Snake Shield blocked the bite at ${res.transition.from}!`);
         this.pushLog(`${player.name} blocked snake at ${res.transition.from} with Shield!`, player.color);
       }
@@ -380,6 +440,7 @@ class SnakeLadderApp {
 
     if (res.won) {
       this.sound.victory();
+      this.recordMatchOutcome();
       this.updateHUD();
       this.showVictoryModal();
       return;
@@ -398,13 +459,32 @@ class SnakeLadderApp {
     }
   }
 
+  recordMatchOutcome() {
+    this.career.matches += 1;
+    const winnerId = this.engine.rankings[0];
+    if (this.engine.players[winnerId].type === 'human') {
+      this.career.wins += 1;
+      this.career.streak += 1;
+      this.career.bestStreak = Math.max(this.career.bestStreak, this.career.streak);
+    } else {
+      this.career.streak = 0;
+    }
+    this.engine.activeIds.forEach((id) => {
+      if (this.engine.players[id].type === 'human') {
+        this.career.ladders += this.engine.stats[id].ladders;
+        this.career.snakes += this.engine.stats[id].snakes;
+      }
+    });
+    this.saveCareerStats();
+  }
+
   maybeTriggerAI() {
     clearTimeout(this.aiTimer);
     if (this.engine.phase !== 'WAIT_ROLL') return;
     if (this.engine.getActivePlayer().type !== 'ai') return;
     this.aiTimer = setTimeout(() => {
       this.performTurn();
-    }, this.fastMode ? 280 : 540);
+    }, this.fastMode ? 260 : 520);
   }
 
   showVictoryModal() {
@@ -412,7 +492,7 @@ class SnakeLadderApp {
     const winner = this.engine.players[this.engine.rankings[0]];
     document.getElementById('victory-headline').textContent = `${winner.name} Reached the Summit!`;
 
-    const medals = ['🥇 1st Place', '🥈 2nd Place', '🥉 3rd Place', '4th Place'];
+    const medals = ['🥇 1st', '🥈 2nd', '🥉 3rd', '4th'];
     document.getElementById('podium-body').innerHTML = this.engine.rankings
       .map((pId, rank) => {
         const p = this.engine.players[pId];

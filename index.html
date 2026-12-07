@@ -1,49 +1,60 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="emerald">
+<html lang="en" data-theme="liquid-dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Serpent & Summit — A modern Snakes & Ladders tabletop game with curved SVG snake-slither physics, arcade power tiles, AI opponents, and procedural audio. Built by Satyam Jha.">
-  <title>Serpent &amp; Summit · Snakes &amp; Ladders</title>
+  <meta name="description" content="Serpent & Summit — Apple Liquid Glass Snakes & Ladders game with 3D tumbling die, curved SVG snake-slither physics, arcade power tiles, and AI bots. Crafted by Satyam Jha.">
+  <title>Serpent &amp; Summit · Liquid Glass Edition</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <div class="ambient-mesh" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
   <canvas id="confetti-canvas" aria-hidden="true" hidden></canvas>
 
   <div class="app-shell">
-    <header class="topbar">
+    <header class="topbar glass-surface">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">🐍</span>
         <div>
-          <h1>Serpent &amp; Summit</h1>
-          <p class="brand-sub">Snakes &amp; Ladders · Arcade Tabletop</p>
+          <div class="brand-row">
+            <h1>Serpent &amp; Summit</h1>
+            <span class="mode-pill" id="map-pill">Emerald Canopy (Balanced)</span>
+          </div>
+          <p class="brand-sub">Liquid Glass Snakes &amp; Ladders</p>
         </div>
       </div>
 
       <nav class="toolbar" aria-label="Game controls">
         <button type="button" class="tool-btn primary" id="new-match-btn">New Match</button>
-        <button type="button" class="tool-btn" id="speed-btn" aria-pressed="false">▶ 1× Speed</button>
-        <button type="button" class="tool-btn" id="mute-btn" aria-pressed="false">🔊 Sound</button>
-        <button type="button" class="tool-btn" id="theme-btn">🎨 Emerald</button>
+        <button type="button" class="tool-btn" id="speed-btn" aria-pressed="false">▶ 1×</button>
+        <button type="button" class="tool-btn" id="stats-btn">Stats</button>
+        <button type="button" class="tool-btn" id="theme-btn">🌙 Dark Glass</button>
         <button type="button" class="tool-btn" id="rules-btn">Rules</button>
+        <button type="button" class="tool-btn icon-only" id="mute-btn" aria-pressed="false" aria-label="Mute sound">🔊</button>
       </nav>
     </header>
 
     <main class="arena">
       <section class="board-stage" aria-label="Snakes and Ladders board">
-        <div class="board-frame">
+        <div class="board-frame glass-surface" id="board-frame">
           <div class="board-viewport" id="board-viewport">
             <div class="board-grid" id="board-grid" role="region" aria-label="10 by 10 Snakes and Ladders board"></div>
             <svg class="board-svg" id="board-svg" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
             <div class="token-layer" id="token-layer" aria-hidden="true"></div>
+            <div class="inspect-pill glass-surface" id="inspect-pill" hidden></div>
           </div>
         </div>
       </section>
 
       <aside class="hud-panel" aria-label="Match dashboard">
         <div class="roster-grid">
-          <article class="roster-card" id="roster-0" data-color="coral">
+          <article class="roster-card glass-surface" id="roster-0" data-color="coral">
             <div class="roster-head">
               <span class="dot dot-coral" aria-hidden="true"></span>
               <span class="roster-name">Crimson</span>
@@ -56,7 +67,7 @@
             </div>
           </article>
 
-          <article class="roster-card" id="roster-1" data-color="cyan">
+          <article class="roster-card glass-surface" id="roster-1" data-color="cyan">
             <div class="roster-head">
               <span class="dot dot-cyan" aria-hidden="true"></span>
               <span class="roster-name">Viper AI</span>
@@ -69,7 +80,7 @@
             </div>
           </article>
 
-          <article class="roster-card" id="roster-2" data-color="amber">
+          <article class="roster-card glass-surface" id="roster-2" data-color="amber">
             <div class="roster-head">
               <span class="dot dot-amber" aria-hidden="true"></span>
               <span class="roster-name">Solaris AI</span>
@@ -82,7 +93,7 @@
             </div>
           </article>
 
-          <article class="roster-card" id="roster-3" data-color="violet">
+          <article class="roster-card glass-surface" id="roster-3" data-color="violet">
             <div class="roster-head">
               <span class="dot dot-violet" aria-hidden="true"></span>
               <span class="roster-name">Nebula AI</span>
@@ -96,27 +107,44 @@
           </article>
         </div>
 
-        <section class="control-dock" aria-label="Dice controls">
+        <section class="control-dock glass-surface" aria-label="Dice controls">
           <div class="dice-pod">
-            <button type="button" class="dice-btn" id="dice-btn" data-color="coral" aria-label="Roll dice">
-              <span class="die-face" id="die-face" aria-hidden="true"></span>
+            <button type="button" class="dice-btn" id="dice-btn" data-color="coral" aria-label="Roll 3D dice">
+              <span class="dice-scene" aria-hidden="true">
+                <span class="dice-cube" id="dice-cube">
+                  <span class="cube-face face-1"><span class="p c"></span></span>
+                  <span class="cube-face face-2"><span class="p tl"></span><span class="p br"></span></span>
+                  <span class="cube-face face-3"><span class="p tl"></span><span class="p c"></span><span class="p br"></span></span>
+                  <span class="cube-face face-4"><span class="p tl"></span><span class="p tr"></span><span class="p bl"></span><span class="p br"></span></span>
+                  <span class="cube-face face-5"><span class="p tl"></span><span class="p tr"></span><span class="p c"></span><span class="p bl"></span><span class="p br"></span></span>
+                  <span class="cube-face face-6"><span class="p tl"></span><span class="p tr"></span><span class="p ml"></span><span class="p mr"></span><span class="p bl"></span><span class="p br"></span></span>
+                </span>
+              </span>
             </button>
-            <span class="dice-hint" id="dice-hint">Roll (Space)</span>
+            <span class="dice-hint" id="dice-hint">Tap or Space</span>
           </div>
 
           <div class="action-pod">
             <div class="status-banner" id="status-banner">Crimson's turn — Roll the die!</div>
-            <div class="roll-strip">
-              <span class="strip-label">Recent</span>
-              <div class="roll-history" id="roll-history"></div>
+            <div class="dock-bottom-row">
+              <div class="roll-strip">
+                <span class="strip-label">Rolls</span>
+                <div class="roll-history" id="roll-history"></div>
+              </div>
+              <div class="emote-bar" role="group" aria-label="Quick reactions">
+                <button type="button" class="emote-btn" data-emote="🔥" aria-label="Send fire reaction">🔥</button>
+                <button type="button" class="emote-btn" data-emote="😎" aria-label="Send cool reaction">😎</button>
+                <button type="button" class="emote-btn" data-emote="😱" aria-label="Send shock reaction">😱</button>
+                <button type="button" class="emote-btn" data-emote="🍀" aria-label="Send luck reaction">🍀</button>
+              </div>
             </div>
           </div>
         </section>
 
-        <section class="feed-card" aria-label="Match telemetry">
+        <section class="feed-card glass-surface" aria-label="Match telemetry">
           <div class="feed-head">
             <h2>Match Feed</h2>
-            <span class="kbd-hint"><kbd>Space</kbd> Roll · <kbd>M</kbd> Mute</span>
+            <span class="kbd-hint"><kbd>Space</kbd> Roll · Hover tiles to inspect</span>
           </div>
           <ul class="turn-log" id="turn-log"></ul>
         </section>
@@ -133,7 +161,7 @@
   <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Setup Dialog -->
-  <dialog id="setup-dialog" class="game-dialog" closedby="any" aria-labelledby="setup-title">
+  <dialog id="setup-dialog" class="game-dialog glass-dialog" closedby="any" aria-labelledby="setup-title">
     <div class="dialog-header">
       <h1 id="setup-title">Configure Match</h1>
       <form method="dialog">
@@ -201,6 +229,7 @@
         <select id="map-select">
           <option value="classic">Emerald Canopy (Balanced)</option>
           <option value="highstakes">Serpent Gauntlet (High Stakes)</option>
+          <option value="twintowers">Twin Towers (Rapid Climbs)</option>
         </select>
       </label>
 
@@ -227,8 +256,32 @@
     </form>
   </dialog>
 
+  <!-- Career Stats Dialog -->
+  <dialog id="stats-dialog" class="game-dialog glass-dialog" closedby="any" aria-labelledby="stats-title">
+    <div class="dialog-header">
+      <h1 id="stats-title">Player Career Stats</h1>
+      <form method="dialog">
+        <button type="submit" class="icon-close" aria-label="Close stats">✕</button>
+      </form>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-tile"><span class="stat-val" id="stat-matches">0</span><span class="stat-lbl">Matches</span></div>
+      <div class="stat-tile"><span class="stat-val" id="stat-wins">0</span><span class="stat-lbl">Wins</span></div>
+      <div class="stat-tile"><span class="stat-val" id="stat-winrate">0%</span><span class="stat-lbl">Win Rate</span></div>
+      <div class="stat-tile"><span class="stat-val" id="stat-streak">0</span><span class="stat-lbl">Best Streak</span></div>
+      <div class="stat-tile"><span class="stat-val" id="stat-ladders">0</span><span class="stat-lbl">Ladders Climbed</span></div>
+      <div class="stat-tile"><span class="stat-val" id="stat-snakes">0</span><span class="stat-lbl">Snake Bites</span></div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="tool-btn" id="reset-career-btn">Reset Stats</button>
+      <form method="dialog">
+        <button type="submit" class="tool-btn primary" autofocus>Done</button>
+      </form>
+    </div>
+  </dialog>
+
   <!-- Rules Dialog -->
-  <dialog id="rules-dialog" class="game-dialog" closedby="any" aria-labelledby="rules-title">
+  <dialog id="rules-dialog" class="game-dialog glass-dialog" closedby="any" aria-labelledby="rules-title">
     <div class="dialog-header">
       <h1 id="rules-title">How to Play Serpent &amp; Summit</h1>
       <form method="dialog">
@@ -236,8 +289,8 @@
       </form>
     </div>
     <ul class="rules-list">
-      <li><strong>Race to 100:</strong> Roll the die (<kbd>Space</kbd> or click) to climb from Square 1 to the Summit at Square 100.</li>
-      <li><strong>Ladders &amp; Snakes:</strong> Land at the base of a ladder to climb up; land on a snake head to slither down its curve.</li>
+      <li><strong>Race to 100:</strong> Roll the 3D die (<kbd>Space</kbd> or click) to climb from Square 1 to the Summit at Square 100.</li>
+      <li><strong>Ladders &amp; Snakes:</strong> Land at a ladder base to climb up; land on a snake head to slither down its curve. Hover tiles to inspect destinations!</li>
       <li><strong>Arcade Power Tiles:</strong> Land on <strong>🛡️ Shield</strong> to block your next snake bite, <strong>⚡ +3</strong> for a turbo hop, or <strong>🎲</strong> for a free extra roll.</li>
       <li><strong>Finish Rule:</strong> With Bounce Back enabled, overshooting 100 rebounds backwards; disable it in Setup to require an exact roll.</li>
       <li><strong>Bonus Roll:</strong> Rolling a <strong>6</strong> grants another turn (three consecutive 6s forfeit the turn).</li>
@@ -250,7 +303,7 @@
   </dialog>
 
   <!-- Victory Dialog -->
-  <dialog id="victory-dialog" class="game-dialog" closedby="any" aria-labelledby="victory-headline">
+  <dialog id="victory-dialog" class="game-dialog glass-dialog" closedby="any" aria-labelledby="victory-headline">
     <div class="dialog-header">
       <h1 id="victory-headline">Summit Reached!</h1>
       <form method="dialog">

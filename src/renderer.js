@@ -3,22 +3,26 @@ import { squareToGrid, squareToSvgPoint } from './engine.js';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const SNAKE_PALETTES = [
-  { body: '#ef4444', stripe: '#fecaca', eye: '#fef08a' },
-  { body: '#a855f7', stripe: '#e9d5ff', eye: '#fde047' },
-  { body: '#f97316', stripe: '#fed7aa', eye: '#fef9c3' },
-  { body: '#ec4899', stripe: '#fbcfe8', eye: '#fef08a' },
-  { body: '#14b8a6', stripe: '#99f6e4', eye: '#fef08a' }
+  { body: '#ff3b30', stripe: '#fecaca', eye: '#fef08a' },
+  { body: '#bf5af2', stripe: '#e9d5ff', eye: '#fde047' },
+  { body: '#ff9f0a', stripe: '#fde68a', eye: '#fef9c3' },
+  { body: '#ff375f', stripe: '#fbcfe8', eye: '#fef08a' },
+  { body: '#30d158', stripe: '#bbf7d0', eye: '#fef08a' }
 ];
 
 export class BoardRenderer {
-  constructor(gridEl, svgEl, tokenLayerEl, confettiCanvas) {
+  constructor(gridEl, svgEl, tokenLayerEl, boardFrameEl, inspectPillEl, confettiCanvas) {
     this.gridEl = gridEl;
     this.svgEl = svgEl;
     this.tokenLayerEl = tokenLayerEl;
+    this.boardFrameEl = boardFrameEl;
+    this.inspectPillEl = inspectPillEl;
     this.confettiCanvas = confettiCanvas;
     this.tokenEls = new Map();
-    this.snakePaths = new Map(); // "head-tail" -> SVGPathElement
-    this.ladderEls = new Map(); // "start-end" -> SVGGElement
+    this.snakePaths = new Map();
+    this.snakeGroups = new Map();
+    this.ladderEls = new Map();
+    this.summitTileEl = null;
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
@@ -28,9 +32,10 @@ export class BoardRenderer {
     this.tokenLayerEl.innerHTML = '';
     this.tokenEls.clear();
     this.snakePaths.clear();
+    this.snakeGroups.clear();
     this.ladderEls.clear();
+    this.summitTileEl = null;
 
-    // Build 10x10 visual grid (row 0 = top, col 0 = left)
     const cellsByRC = new Array(100);
     for (let n = 1; n <= 100; n++) {
       const { row, col } = squareToGrid(n);
@@ -38,8 +43,8 @@ export class BoardRenderer {
     }
 
     const powerMeta = {
-      shield: { icon: '🛡️', label: 'Snake Shield' },
-      boost: { icon: '⚡', label: 'Turbo +3' },
+      shield: { icon: '🛡️', label: 'Snake Shield (blocks next snake bite)' },
+      boost: { icon: '⚡', label: 'Turbo Boost (+3 squares)' },
       reroll: { icon: '🎲', label: 'Extra Roll' }
     };
 
@@ -52,10 +57,18 @@ export class BoardRenderer {
       tile.className = `tile ${isAlt ? 'tile-alt' : 'tile-base'}`;
       tile.dataset.square = String(n);
 
-      if (n === 100) tile.classList.add('tile-summit');
+      if (n === 100) {
+        tile.classList.add('tile-summit');
+        this.summitTileEl = tile;
+      }
       if (n === 1) tile.classList.add('tile-start');
-      if (engine.map.ladders[n]) tile.classList.add('tile-ladder-base');
-      if (engine.map.snakes[n]) tile.classList.add('tile-snake-head');
+
+      const ladderDest = engine.map.ladders[n];
+      const snakeDest = engine.map.snakes[n];
+      const powerKind = engine.arcadeTiles ? engine.map.powerTiles[n] : null;
+
+      if (ladderDest) tile.classList.add('tile-ladder-base');
+      if (snakeDest) tile.classList.add('tile-snake-head');
 
       const numSpan = document.createElement('span');
       numSpan.className = 'tile-num';
@@ -66,28 +79,45 @@ export class BoardRenderer {
         const crown = document.createElement('span');
         crown.className = 'tile-badge';
         crown.textContent = '👑';
-        crown.title = 'Summit 100';
         tile.appendChild(crown);
       } else if (n === 1) {
         const flag = document.createElement('span');
         flag.className = 'tile-badge';
         flag.textContent = '🚩';
         tile.appendChild(flag);
-      } else if (engine.arcadeTiles && engine.map.powerTiles[n]) {
-        const meta = powerMeta[engine.map.powerTiles[n]];
-        tile.classList.add('tile-power', `power-${engine.map.powerTiles[n]}`);
+      } else if (powerKind) {
+        const meta = powerMeta[powerKind];
+        tile.classList.add('tile-power', `power-${powerKind}`);
         const badge = document.createElement('span');
         badge.className = 'tile-badge power-badge';
         badge.textContent = meta.icon;
-        badge.setAttribute('aria-label', meta.label);
         tile.appendChild(badge);
+      }
+
+      // Interactive hover inspector for snakes, ladders, and power tiles
+      if (ladderDest || snakeDest || powerKind) {
+        tile.addEventListener('mouseenter', () => {
+          if (ladderDest) {
+            this.ladderEls.get(`${n}-${ladderDest}`)?.classList.add('highlight');
+            this.showInspect(`🪜 Ladder: Tile ${n} → ${ladderDest} (+${ladderDest - n})`);
+          } else if (snakeDest) {
+            this.snakeGroups.get(`${n}-${snakeDest}`)?.classList.add('highlight');
+            this.showInspect(`🐍 Snake: Tile ${n} → ${snakeDest} (-${n - snakeDest})`);
+          } else if (powerKind) {
+            this.showInspect(`${powerMeta[powerKind].icon} ${powerMeta[powerKind].label}`);
+          }
+        });
+        tile.addEventListener('mouseleave', () => {
+          if (ladderDest) this.ladderEls.get(`${n}-${ladderDest}`)?.classList.remove('highlight');
+          if (snakeDest) this.snakeGroups.get(`${n}-${snakeDest}`)?.classList.remove('highlight');
+          this.hideInspect();
+        });
       }
 
       frag.appendChild(tile);
     }
     this.gridEl.appendChild(frag);
 
-    // SVG defs for soft drop shadows
     const defs = document.createElementNS(SVG_NS, 'defs');
     defs.innerHTML = `
       <filter id="piece-shadow" x="-20%" y="-20%" width="140%" height="140%">
@@ -96,19 +126,14 @@ export class BoardRenderer {
     `;
     this.svgEl.appendChild(defs);
 
-    // Draw Ladders first (underneath snakes)
     Object.entries(engine.map.ladders).forEach(([fromStr, to]) => {
-      const from = Number(fromStr);
-      this.drawLadder(from, to);
+      this.drawLadder(Number(fromStr), to);
     });
 
-    // Draw Snakes
     Object.entries(engine.map.snakes).forEach(([headStr, tail], index) => {
-      const head = Number(headStr);
-      this.drawSnake(head, tail, SNAKE_PALETTES[index % SNAKE_PALETTES.length]);
+      this.drawSnake(Number(headStr), tail, SNAKE_PALETTES[index % SNAKE_PALETTES.length]);
     });
 
-    // Create active player tokens
     for (const pId of engine.activeIds) {
       const p = engine.players[pId];
       const token = document.createElement('div');
@@ -120,6 +145,17 @@ export class BoardRenderer {
     }
 
     this.syncTokens(engine);
+  }
+
+  showInspect(text) {
+    if (!this.inspectPillEl) return;
+    this.inspectPillEl.textContent = text;
+    this.inspectPillEl.hidden = false;
+  }
+
+  hideInspect() {
+    if (!this.inspectPillEl) return;
+    this.inspectPillEl.hidden = true;
   }
 
   drawLadder(from, to) {
@@ -214,7 +250,6 @@ export class BoardRenderer {
     stripe.setAttribute('stroke-dasharray', '10 14');
     stripe.setAttribute('stroke-linecap', 'round');
 
-    // Compute head rotation from first segment angle
     const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
     const headGroup = document.createElementNS(SVG_NS, 'g');
     headGroup.setAttribute('transform', `translate(${a.x.toFixed(1)}, ${a.y.toFixed(1)}) rotate(${angleDeg.toFixed(1)})`);
@@ -232,11 +267,11 @@ export class BoardRenderer {
     g.appendChild(headGroup);
     this.svgEl.appendChild(g);
     this.snakePaths.set(`${head}-${tail}`, body);
+    this.snakeGroups.set(`${head}-${tail}`, g);
   }
 
   getCoordsPercent(square, playerIdx, occupancyGroup = null) {
     if (square <= 0) {
-      // Staging dock below square 1
       return { x: 4 + playerIdx * 5.2, y: 95.5 };
     }
     const { row, col } = squareToGrid(square);
@@ -258,10 +293,16 @@ export class BoardRenderer {
 
   syncTokens(engine) {
     const groups = new Map();
+    let anyoneClose = false;
     for (const pId of engine.activeIds) {
       const sq = engine.positions[pId];
+      if (sq >= 90 && sq < 100) anyoneClose = true;
       if (!groups.has(sq)) groups.set(sq, []);
       groups.get(sq).push(pId);
+    }
+
+    if (this.summitTileEl) {
+      this.summitTileEl.classList.toggle('summit-near', anyoneClose && engine.phase !== 'GAME_OVER');
     }
 
     for (const pId of engine.activeIds) {
@@ -287,7 +328,7 @@ export class BoardRenderer {
       return;
     }
 
-    const stepMs = fastMode ? 85 : 145;
+    const stepMs = fastMode ? 85 : 140;
     let passed100 = false;
     for (let i = 0; i < hopPath.length; i++) {
       const sq = hopPath[i];
@@ -333,13 +374,17 @@ export class BoardRenderer {
   async animateSnakeSlide(playerIdx, head, tail, fastMode) {
     const el = this.tokenEls.get(playerIdx);
     const pathEl = this.snakePaths.get(`${head}-${tail}`);
+    const snakeGroup = this.snakeGroups.get(`${head}-${tail}`);
     const dest = this.getCoordsPercent(tail, playerIdx);
+
+    if (snakeGroup) snakeGroup.classList.add('highlight');
 
     if (!el || !pathEl || this.reducedMotion) {
       if (el) {
         el.style.left = `${dest.x}%`;
         el.style.top = `${dest.y}%`;
       }
+      if (snakeGroup) snakeGroup.classList.remove('highlight');
       return;
     }
 
@@ -351,20 +396,20 @@ export class BoardRenderer {
       const start = performance.now();
       const step = (now) => {
         const rawT = Math.min(1, (now - start) / duration);
-        // Smooth easeInOutSine
         const t = -(Math.cos(Math.PI * rawT) - 1) / 2;
         const pt = pathEl.getPointAtLength(t * totalLen);
         el.style.left = `${(pt.x / 10).toFixed(2)}%`;
         el.style.top = `${(pt.y / 10).toFixed(2)}%`;
-        if (rawT < 1) {
-          requestAnimationFrame(step);
-        } else {
+        if (rawT < 1) requestAnimationFrame(step);
+        else {
           el.classList.remove('sliding');
           resolve();
         }
       };
       requestAnimationFrame(step);
     });
+
+    if (snakeGroup) snakeGroup.classList.remove('highlight');
   }
 
   animateLinear(el, fromPct, toPct, duration) {
@@ -394,6 +439,26 @@ export class BoardRenderer {
     setTimeout(() => tag.remove(), 1100);
   }
 
+  spawnEmote(playerIdx, emoji) {
+    if (this.reducedMotion) return;
+    const tokenEl = this.tokenEls.get(playerIdx);
+    if (!tokenEl) return;
+    const bubble = document.createElement('div');
+    bubble.className = 'emote-bubble';
+    bubble.textContent = emoji;
+    bubble.style.left = tokenEl.style.left || '8%';
+    bubble.style.top = tokenEl.style.top || '92%';
+    this.tokenLayerEl.appendChild(bubble);
+    setTimeout(() => bubble.remove(), 1450);
+  }
+
+  shakeBoard() {
+    if (this.reducedMotion || !this.boardFrameEl) return;
+    this.boardFrameEl.classList.remove('board-shake');
+    void this.boardFrameEl.offsetWidth;
+    this.boardFrameEl.classList.add('board-shake');
+  }
+
   launchConfetti() {
     const canvas = this.confettiCanvas;
     if (!canvas || this.reducedMotion) return;
@@ -403,12 +468,12 @@ export class BoardRenderer {
     canvas.hidden = false;
 
     const colors = ['#fb7185', '#22d3ee', '#fbbf24', '#a78bfa', '#34d399'];
-    const particles = Array.from({ length: 130 }, () => ({
+    const particles = Array.from({ length: 140 }, () => ({
       x: Math.random() * canvas.width,
       y: -20 - Math.random() * 180,
       w: 6 + Math.random() * 6,
       h: 8 + Math.random() * 8,
-      vx: (Math.random() - 0.5) * 4.2,
+      vx: (Math.random() - 0.5) * 4.4,
       vy: 3 + Math.random() * 4.5,
       rot: Math.random() * Math.PI * 2,
       vRot: (Math.random() - 0.5) * 0.22,
@@ -433,7 +498,7 @@ export class BoardRenderer {
         ctx.restore();
       }
       frame += 1;
-      if (alive && frame < 220) requestAnimationFrame(tick);
+      if (alive && frame < 230) requestAnimationFrame(tick);
       else {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         canvas.hidden = true;
@@ -443,15 +508,17 @@ export class BoardRenderer {
   }
 }
 
-export function renderDiePips(dieEl, value) {
-  const layouts = {
-    1: [4],
-    2: [0, 8],
-    3: [0, 4, 8],
-    4: [0, 2, 6, 8],
-    5: [0, 2, 4, 6, 8],
-    6: [0, 2, 3, 5, 6, 8]
+export function setCubeDieFace(cubeEl, value, spinCycles = 0) {
+  const faceTargets = {
+    1: { x: 0, y: 0 },
+    2: { x: 0, y: -90 },
+    3: { x: -90, y: 0 },
+    4: { x: 90, y: 0 },
+    5: { x: 0, y: 90 },
+    6: { x: 0, y: 180 }
   };
-  const on = new Set(layouts[value] || [4]);
-  dieEl.innerHTML = Array.from({ length: 9 }, (_, i) => `<span class="pip ${on.has(i) ? 'on' : ''}"></span>`).join('');
+  const target = faceTargets[value] || faceTargets[1];
+  const rx = target.x + spinCycles * 360;
+  const ry = target.y + spinCycles * 360;
+  cubeEl.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
 }

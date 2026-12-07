@@ -1,6 +1,6 @@
-# Serpent & Summit · Snakes & Ladders
+# Serpent & Summit · Liquid Glass Edition
 
-A crisp, arcade-tabletop **Snakes & Ladders** web game featuring procedural SVG serpents and ladders, curved path-following snake-slither physics (`getPointAtLength`), selectable board maps, AI opponents, and synthesized Web Audio sound effects.
+A crisp, Apple Liquid Glass–inspired **Snakes & Ladders** web game featuring a true 3D tumbling cube die, procedural SVG serpents and ladders, curved path-following snake-slither physics (`getPointAtLength`), 3 selectable board maps, arcade mystery tiles, AI opponents, and synthesized Web Audio sound effects.
 
 **Live Demo:** [https://serpent-and-summit.netlify.app](https://serpent-and-summit.netlify.app)
 
@@ -10,26 +10,26 @@ A crisp, arcade-tabletop **Snakes & Ladders** web game featuring procedural SVG 
 
 | Feature | Implementation |
 | :--- | :--- |
-| **Boustrophedon 10×10 Board** | Authentic zig-zag numbering (`1 → 100`) rendered over a responsive grid with vector SVG overlays. |
-| **Curved Slither & Climb Physics** | Tokens hop square-by-square, glide smoothly up angled ladder rails, and follow exact cubic Bézier snake curves via `SVGPathElement.getPointAtLength()`. |
-| **Board Maps** | **Emerald Canopy** (Balanced) and **Serpent Gauntlet** (High Stakes), verified collision-free across all 100 squares. |
+| **Apple Liquid Glass UI** | Layered frosted-glass surfaces (`backdrop-filter: blur(28px) saturate(190%)`), specular rim highlights, drifting ambient mesh orbs, `linear()` spring physics, and **Dark Glass / Light Glass / Emerald** themes. |
+| **True 3D Cube Die** | 6-sided CSS 3D perspective die (`preserve-3d`) that physically tumbles across X/Y/Z axes onto the rolled face. |
+| **Curved Slither & Climb Physics** | Tokens hop tile-by-tile, glide smoothly up angled ladder rails, and follow exact cubic Bézier snake curves via `SVGPathElement.getPointAtLength()`. |
+| **3 Collision-Free Maps** | **Emerald Canopy** (Balanced), **Serpent Gauntlet** (High Stakes), and **Twin Towers** (Rapid Climbs), plus hover-to-inspect destination pills. |
 | **Arcade Mystery Tiles** | Toggleable power tiles: **🛡️ Snake Shield** (blocks next snake bite), **⚡ Turbo +3**, and **🎲 Extra Roll**. |
-| **Flexible Rules** | Toggle **Bounce Back** on 100 overshoot vs. exact finish, plus **Bonus Roll on 6** (with 3-sixes forfeit). |
-| **Visual Themes & Audio** | **Emerald**, **Midnight Neon**, and **Royal Parchment** themes, `1× / 2×` speed, and procedural Web Audio SFX. |
+| **Career Stats & Emotes** | Persistent Career Stats (`localStorage`), contextual AI & player reaction emotes, and toggleable **Bounce Back** & **Bonus on 6** rules. |
 
 ---
 
 ## Controls & Shortcuts
 
-- **Roll Die:** Click the die button or press <kbd>Space</kbd>
-- **Audio Mute:** Press <kbd>M</kbd> or click **Sound**
-- **Setup & Rules:** Configure 2–4 Humans or Bots, map layout, and rule toggles from **New Match**
+- **Roll 3D Die:** Click the die button or press <kbd>Space</kbd>
+- **Inspect Path:** Hover over any ladder base, snake head, or power tile to preview its jump
+- **Audio Mute:** Press <kbd>M</kbd> or click the speaker button
 
 ---
 
 ## Tech Stack
 
-- **Frontend:** Semantic HTML5 (`<dialog>`, landmarks), Layered Modern CSS (`@layer`, CSS Grid/Custom Properties), ES6 Modules
+- **Frontend:** Semantic HTML5 (`<dialog>`, landmarks), Layered Modern CSS (`@layer`, `@starting-style`, `linear()` springs, 3D transforms), ES6 Modules
 - **Graphics & VFX:** Procedural SVG Bézier snakes & angled ladders + HTML5 `<canvas>` confetti
 - **Audio:** Zero-asset Web Audio API synthesizer (`src/audio.js`)
 - **Hosting:** Netlify (`netlify.toml` security headers + atomic deploy)
@@ -45,10 +45,10 @@ A crisp, arcade-tabletop **Snakes & Ladders** web game featuring procedural SVG 
 ├── netlify.toml
 ├── LICENSE
 └── src/
-    ├── engine.js     # Boustrophedon math, board maps & turn/rule resolver
-    ├── renderer.js   # Procedural SVG snakes/ladders & path-slither animator
+    ├── engine.js     # Boustrophedon math, 3 board maps & turn/rule resolver
+    ├── renderer.js   # Procedural SVG snakes/ladders, 3D die & slither animator
     ├── audio.js      # Procedural Web Audio synthesizer
-    └── main.js       # Match controller, themes, shortcuts & dialogs
+    └── main.js       # Match controller, career stats, themes & dialogs
 ```
 
 ---

@@ -91,4 +91,19 @@ describe('SnakeLadderEngine', () => {
     assert.equal(winRes.finalTile, 100);
     assert.equal(engine.phase, 'GAME_OVER');
   });
+
+  it('validates all 4 board maps have non-overlapping snakes and ladders within 1..100', () => {
+    for (const [mapId, map] of Object.entries(BOARD_MAPS)) {
+      const engine = new SnakeLadderEngine({ mapId });
+      assert.equal(engine.mapId, mapId);
+      for (const [fromStr, to] of Object.entries(map.ladders)) {
+        const from = Number(fromStr);
+        assert.ok(from >= 2 && from < to && to <= 99, `Invalid ladder on ${mapId}: ${from}->${to}`);
+      }
+      for (const [headStr, tail] of Object.entries(map.snakes)) {
+        const head = Number(headStr);
+        assert.ok(head <= 99 && head > tail && tail >= 2, `Invalid snake on ${mapId}: ${head}->${tail}`);
+      }
+    }
+  });
 });

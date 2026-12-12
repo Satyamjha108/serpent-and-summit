@@ -136,6 +136,7 @@ class SnakeLadderApp {
 
   bindControls() {
     this.diceBtn.addEventListener('click', () => {
+      this.diceBtn.blur();
       if (this.engine.phase === 'WAIT_ROLL' && this.engine.getActivePlayer().type === 'human') {
         this.performTurn();
       }
@@ -262,11 +263,13 @@ class SnakeLadderApp {
     document.addEventListener('keydown', (e) => {
       if (document.querySelector('dialog[open]')) return;
       if (e.target.closest('input, select, textarea')) return;
-      if (e.code === 'Space') {
+      if (e.code === 'Space' || (e.code === 'Enter' && !e.target.closest('button'))) {
         if (this.engine.phase === 'WAIT_ROLL' && this.engine.getActivePlayer().type === 'human') {
           e.preventDefault();
           this.performTurn();
         }
+      } else if (e.key.toLowerCase() === 'c') {
+        this.charmBtn.click();
       } else if (e.key.toLowerCase() === 'm') {
         this.syncMuteBtn(this.sound.toggleMute());
       }

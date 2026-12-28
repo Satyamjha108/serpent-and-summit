@@ -72,12 +72,12 @@ class SnakeLadderApp {
 
   updateThemeBtn(theme) {
     const labels = {
-      'liquid-dark': '🌙 Dark Glass',
-      'liquid-light': '☀️ Light Glass',
-      'emerald': '🌿 Emerald',
-      'saffron': '🪷 Saffron'
+      'liquid-dark': 'Dark',
+      'liquid-light': 'Paper',
+      'emerald': 'Sage',
+      'saffron': 'Copper'
     };
-    document.getElementById('theme-btn').textContent = labels[theme] || '🎨 Glass';
+    document.getElementById('theme-btn').textContent = labels[theme] || 'Theme';
   }
 
   saveMatchSnapshot() {
@@ -184,12 +184,12 @@ class SnakeLadderApp {
 
     const speedBtn = document.getElementById('speed-btn');
     speedBtn.setAttribute('aria-pressed', String(this.fastMode));
-    speedBtn.textContent = this.fastMode ? '⚡ 2×' : '▶ 1×';
+    speedBtn.textContent = this.fastMode ? '2x' : '1x';
     speedBtn.addEventListener('click', () => {
       this.fastMode = !this.fastMode;
       localStorage.setItem('sal_fast', String(this.fastMode));
       speedBtn.setAttribute('aria-pressed', String(this.fastMode));
-      speedBtn.textContent = this.fastMode ? '⚡ 2×' : '▶ 1×';
+      speedBtn.textContent = this.fastMode ? '2x' : '1x';
     });
 
     document.getElementById('theme-btn').addEventListener('click', () => {
@@ -305,7 +305,7 @@ class SnakeLadderApp {
   syncMuteBtn(muted) {
     const btn = document.getElementById('mute-btn');
     btn.setAttribute('aria-pressed', String(muted));
-    btn.textContent = muted ? '🔇' : '🔊';
+    btn.textContent = muted ? 'Muted' : 'Audio';
     btn.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
   }
 
@@ -383,13 +383,13 @@ class SnakeLadderApp {
       card.querySelector('.roster-badge').textContent = off
         ? 'OFF'
         : this.engine.shields[idx]
-          ? '🛡️ SHIELD'
+          ? 'SHIELD'
           : p.type === 'ai'
             ? 'BOT'
             : 'YOU';
-      card.querySelector('.roster-pos').textContent = off ? '—' : pos === 0 ? 'Start' : `Tile ${pos}`;
+      card.querySelector('.roster-pos').textContent = off ? 'Idle' : pos === 0 ? 'Start' : `Tile ${pos}`;
       card.querySelector('.progress-fill').style.width = `${off ? 0 : pos}%`;
-      card.querySelector('.roster-stat').textContent = off ? '' : `🪜 ${st.ladders} · 🐍 ${st.snakes}`;
+      card.querySelector('.roster-stat').textContent = off ? '' : `L ${st.ladders} / S ${st.snakes}`;
     });
 
     this.diceBtn.dataset.color = active.color;
@@ -401,18 +401,18 @@ class SnakeLadderApp {
       this.charmBtn.disabled = !isHumanTurn || charges <= 0;
       this.charmBtn.setAttribute('aria-pressed', String(this.armedCharm && isHumanTurn));
       this.charmBtn.textContent = this.armedCharm && isHumanTurn
-        ? '✨ Grace Armed! (+1 & Shield)'
-        : `✨ Grace Charm (${charges})`;
+        ? 'Grace Armed (+1 & Shield)'
+        : `Grace Charm (${charges})`;
       if (this.charmHint) {
         this.charmHint.textContent = this.armedCharm
-          ? 'Active for this roll!'
+          ? 'Active for this roll.'
           : 'Pre-roll: +1 step & turn shield';
       }
     }
 
     if (this.engine.phase === 'WAIT_ROLL') {
-      this.diceHint.textContent = active.type === 'human' ? 'Tap or Space' : `${active.name}…`;
-      this.setStatus(`${active.name}'s turn — Roll the die!`);
+      this.diceHint.textContent = active.type === 'human' ? 'Tap or Space' : `${active.name}...`;
+      this.setStatus(`${active.name}'s turn: Roll the die.`);
     }
   }
 
@@ -465,7 +465,7 @@ class SnakeLadderApp {
 
     if (res.forfeitedThreeSixes) {
       this.renderer.spawnEmote(player.id, '😵');
-      this.setStatus(`${player.name} rolled three 6s — turn forfeited!`);
+      this.setStatus(`${player.name} rolled three 6s: turn forfeited.`);
       this.pushLog(`${player.name} rolled 6-6-6 (turn lost).`, player.color);
       await this.pause(this.fastMode ? 420 : 800);
       this.engine.advanceTurn();
@@ -476,7 +476,7 @@ class SnakeLadderApp {
 
     if (res.hopPath.length === 0) {
       this.sound.bounce();
-      this.setStatus(`${player.name} rolled ${res.value} — needs exact ${100 - res.from} to finish.`);
+      this.setStatus(`${player.name} rolled ${res.value}: needs exact ${100 - res.from} to finish.`);
       this.pushLog(`${player.name} rolled ${res.value} (overshot 100).`, player.color);
       await this.pause(this.fastMode ? 360 : 680);
       this.engine.advanceTurn();

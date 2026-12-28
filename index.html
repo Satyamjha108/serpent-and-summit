@@ -4,41 +4,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="Serpent & Summit v2.0: Liquid Glass Snakes & Ladders game with 3D tumbling die, 4 board maps, Grace Charm tactic, curved SVG snake-slither physics, Portal/Venom power tiles, ambient music, and AI bots. Crafted by Satyam Jha.">
-  <title>Serpent &amp; Summit · Liquid Glass Edition</title>
+  <meta name="description" content="Serpent & Summit v2.0: Snakes & Ladders game with 3D tumbling die, 4 board maps, Grace Charm tactic, curved SVG snake-slither physics, Portal/Venom power tiles, ambient music, and AI bots. Crafted by Satyam Kumar.">
+  <title>Serpent &amp; Summit | Editorial Monograph Edition</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div class="ambient-mesh" aria-hidden="true">
-    <span class="orb orb-1"></span>
-    <span class="orb orb-2"></span>
-    <span class="orb orb-3"></span>
-  </div>
-
   <canvas id="confetti-canvas" aria-hidden="true" hidden></canvas>
 
   <div class="app-shell">
     <header class="topbar glass-surface">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">🐍</span>
+        <span class="brand-mark" aria-hidden="true"></span>
         <div>
           <div class="brand-row">
             <h1>Serpent &amp; Summit</h1>
             <span class="mode-pill" id="map-pill">Emerald Canopy (Balanced)</span>
           </div>
-          <p class="brand-sub">Liquid Glass Snakes &amp; Ladders</p>
+          <p class="brand-sub">Snakes &amp; Ladders / Architectural Edition</p>
         </div>
       </div>
 
       <nav class="toolbar" aria-label="Game controls">
         <button type="button" class="tool-btn primary" id="new-match-btn">New Match</button>
-        <button type="button" class="tool-btn" id="speed-btn" aria-pressed="false">▶ 1×</button>
+        <button type="button" class="tool-btn" id="speed-btn" aria-pressed="false">1x</button>
         <button type="button" class="tool-btn" id="stats-btn">Stats</button>
-        <button type="button" class="tool-btn" id="theme-btn">🌙 Dark Glass</button>
+        <button type="button" class="tool-btn" id="theme-btn">Dark</button>
         <button type="button" class="tool-btn" id="rules-btn">Rules</button>
-        <button type="button" class="tool-btn icon-only" id="music-btn" aria-pressed="false" aria-label="Toggle ambient music">🎵</button>
-        <button type="button" class="tool-btn icon-only" id="mute-btn" aria-pressed="false" aria-label="Mute sound">🔊</button>
+        <button type="button" class="tool-btn icon-only" id="music-btn" aria-pressed="false" aria-label="Toggle ambient music">Music</button>
+        <button type="button" class="tool-btn icon-only" id="mute-btn" aria-pressed="false" aria-label="Mute sound">Audio</button>
       </nav>
     </header>
 
@@ -65,7 +62,7 @@
             <div class="progress-track" aria-hidden="true"><div class="progress-fill"></div></div>
             <div class="roster-foot">
               <span class="roster-pos">Start</span>
-              <span class="roster-stat">🪜 0 · 🐍 0</span>
+              <span class="roster-stat">L 0 / S 0</span>
             </div>
           </article>
 
@@ -78,7 +75,7 @@
             <div class="progress-track" aria-hidden="true"><div class="progress-fill"></div></div>
             <div class="roster-foot">
               <span class="roster-pos">Start</span>
-              <span class="roster-stat">🪜 0 · 🐍 0</span>
+              <span class="roster-stat">L 0 / S 0</span>
             </div>
           </article>
 
@@ -90,7 +87,7 @@
             </div>
             <div class="progress-track" aria-hidden="true"><div class="progress-fill"></div></div>
             <div class="roster-foot">
-              <span class="roster-pos">—</span>
+              <span class="roster-pos">Idle</span>
               <span class="roster-stat"></span>
             </div>
           </article>
@@ -103,7 +100,7 @@
             </div>
             <div class="progress-track" aria-hidden="true"><div class="progress-fill"></div></div>
             <div class="roster-foot">
-              <span class="roster-pos">—</span>
+              <span class="roster-pos">Idle</span>
               <span class="roster-stat"></span>
             </div>
           </article>
@@ -127,10 +124,10 @@
           </div>
 
           <div class="action-pod">
-            <div class="status-banner" id="status-banner">Crimson's turn: Roll the die!</div>
+            <div class="status-banner" id="status-banner">Crimson's turn: Roll the die.</div>
             <div class="charm-row">
-              <button type="button" class="tool-btn charm-btn" id="charm-btn" aria-pressed="false">✨ Grace Charm (1)</button>
-              <span class="charm-hint" id="charm-hint">Use pre-roll: +1 step &amp; turn shield</span>
+              <button type="button" class="tool-btn charm-btn" id="charm-btn" aria-pressed="false">Grace Charm (1)</button>
+              <span class="charm-hint" id="charm-hint">Pre-roll: +1 step &amp; turn shield</span>
             </div>
             <div class="dock-bottom-row">
               <div class="roll-strip">
@@ -138,10 +135,10 @@
                 <div class="roll-history" id="roll-history"></div>
               </div>
               <div class="emote-bar" role="group" aria-label="Quick reactions">
-                <button type="button" class="emote-btn" data-emote="🔥" aria-label="Send fire reaction">🔥</button>
-                <button type="button" class="emote-btn" data-emote="😎" aria-label="Send cool reaction">😎</button>
-                <button type="button" class="emote-btn" data-emote="😱" aria-label="Send shock reaction">😱</button>
-                <button type="button" class="emote-btn" data-emote="🍀" aria-label="Send luck reaction">🍀</button>
+                <button type="button" class="emote-btn" data-emote="🔥" aria-label="Send fire reaction">Fire</button>
+                <button type="button" class="emote-btn" data-emote="😎" aria-label="Send cool reaction">Cool</button>
+                <button type="button" class="emote-btn" data-emote="😱" aria-label="Send shock reaction">Whoa</button>
+                <button type="button" class="emote-btn" data-emote="🍀" aria-label="Send luck reaction">Luck</button>
               </div>
             </div>
           </div>
@@ -150,7 +147,7 @@
         <section class="feed-card glass-surface" aria-label="Match telemetry">
           <div class="feed-head">
             <h2>Match Feed</h2>
-            <span class="kbd-hint"><kbd>Space</kbd> Roll · Hover tiles to inspect</span>
+            <span class="kbd-hint"><kbd>Space</kbd> Roll / Hover tiles to inspect</span>
           </div>
           <ul class="turn-log" id="turn-log"></ul>
         </section>
@@ -158,15 +155,14 @@
     </main>
 
     <footer class="studio-footer">
-      <span>Crafted by <strong>Satyam Jha</strong></span>
-      <span aria-hidden="true">·</span>
-      <a href="https://github.com/Satyamjha108" target="_blank" rel="noopener noreferrer">GitHub @Satyamjha108</a>
-      <span aria-hidden="true">·</span>
-      <a href="https://github.com/Satyamjha108/serpent-and-summit/releases/download/v2.0.0/serpent-and-summit-v2.0.apk" target="_blank" rel="noopener noreferrer">📱 Android APK (v2.0)</a>
-      <span aria-hidden="true">·</span>
-      <a href="./privacy.html">Privacy</a>
-      <span aria-hidden="true">·</span>
-      <a href="./terms.html">Terms</a>
+      <span class="footer-brand">Crafted by <strong>Satyam Kumar</strong></span>
+      <ul class="footer-links">
+        <li><a href="https://satyamkumar.me/" rel="noopener noreferrer">Portfolio</a></li>
+        <li><a href="https://github.com/Satyamjha108" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        <li><a href="https://github.com/Satyamjha108/serpent-and-summit/releases/download/v2.0.0/serpent-and-summit-v2.0.apk" target="_blank" rel="noopener noreferrer">Android APK (v2.0)</a></li>
+        <li><a href="./privacy.html" rel="noopener noreferrer">Privacy</a></li>
+        <li><a href="./terms.html" rel="noopener noreferrer">Terms</a></li>
+      </ul>
     </footer>
   </div>
 
@@ -177,7 +173,7 @@
     <div class="dialog-header">
       <h1 id="setup-title">Configure Match</h1>
       <form method="dialog">
-        <button type="submit" class="icon-close" aria-label="Close setup">✕</button>
+        <button type="submit" class="icon-close" aria-label="Close setup">Close</button>
       </form>
     </div>
 
@@ -258,7 +254,7 @@
 
       <label class="toggle-option" for="rule-arcade">
         <input type="checkbox" id="rule-arcade" checked>
-        <span>Arcade Mystery Tiles (🛡️ Shield, ⚡ +3 Boost, 🎲 Reroll)</span>
+        <span>Arcade Mystery Tiles (Shield, +3 Boost, Reroll)</span>
       </label>
 
       <p class="form-error" id="setup-error" role="alert" hidden></p>
@@ -274,7 +270,7 @@
     <div class="dialog-header">
       <h1 id="stats-title">Player Career Stats</h1>
       <form method="dialog">
-        <button type="submit" class="icon-close" aria-label="Close stats">✕</button>
+        <button type="submit" class="icon-close" aria-label="Close stats">Close</button>
       </form>
     </div>
     <div class="stats-grid">
@@ -298,13 +294,13 @@
     <div class="dialog-header">
       <h1 id="rules-title">How to Play Serpent &amp; Summit</h1>
       <form method="dialog">
-        <button type="submit" class="icon-close" aria-label="Close rules">✕</button>
+        <button type="submit" class="icon-close" aria-label="Close rules">Close</button>
       </form>
     </div>
     <ul class="rules-list">
       <li><strong>Race to 100:</strong> Roll the 3D die (<kbd>Space</kbd> or click) to climb from Square 1 to the Summit at Square 100.</li>
-      <li><strong>Ladders &amp; Snakes:</strong> Land at a ladder base to climb up; land on a snake head to slither down its curve. Hover tiles to inspect destinations!</li>
-      <li><strong>Arcade Power Tiles:</strong> Land on <strong>🛡️ Shield</strong> to block your next snake bite, <strong>⚡ +3</strong> for a turbo hop, or <strong>🎲</strong> for a free extra roll.</li>
+      <li><strong>Ladders &amp; Snakes:</strong> Land at a ladder base to climb up; land on a snake head to slither down its curve. Hover tiles to inspect destinations.</li>
+      <li><strong>Arcade Power Tiles:</strong> Land on <strong>Shield</strong> to block your next snake bite, <strong>+3 Boost</strong> for a turbo hop, or <strong>Reroll</strong> for a free extra roll.</li>
       <li><strong>Finish Rule:</strong> With Bounce Back enabled, overshooting 100 rebounds backwards; disable it in Setup to require an exact roll.</li>
       <li><strong>Bonus Roll:</strong> Rolling a <strong>6</strong> grants another turn (three consecutive 6s forfeit the turn).</li>
     </ul>
@@ -318,9 +314,9 @@
   <!-- Victory Dialog -->
   <dialog id="victory-dialog" class="game-dialog glass-dialog" closedby="any" aria-labelledby="victory-headline">
     <div class="dialog-header">
-      <h1 id="victory-headline">Summit Reached!</h1>
+      <h1 id="victory-headline">Summit Reached</h1>
       <form method="dialog">
-        <button type="submit" class="icon-close" aria-label="Close podium">✕</button>
+        <button type="submit" class="icon-close" aria-label="Close podium">Close</button>
       </form>
     </div>
     <table class="podium-table">
